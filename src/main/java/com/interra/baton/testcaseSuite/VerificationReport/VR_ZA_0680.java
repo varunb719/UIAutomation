@@ -1,0 +1,180 @@
+package com.interra.baton.testcaseSuite.VerificationReport;
+
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.Vector;
+
+import org.apache.xmlrpc.XmlRpcClient;
+import org.apache.xmlrpc.XmlRpcException;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebElement;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.Folders;
+import com.interra.baton.library.appSpecificLib.MonitorTask;
+import com.interra.baton.library.appSpecificLib.Navigator;
+import com.interra.baton.library.appSpecificLib.Others;
+import com.interra.baton.library.appSpecificLib.Profiler;
+import com.interra.baton.library.appSpecificLib.ReportTemplates;
+import com.interra.baton.library.appSpecificLib.SmartFolder;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.Testplan;
+import com.interra.baton.library.appSpecificLib.VerificationReport;
+import com.interra.baton.library.appSpecificLib.WebUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+import com.interra.baton.library.sustainableLib.ElementParser;
+import com.interra.baton.library.sustainableLib.Table;
+
+public class VR_ZA_0680 {
+
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	private XmlRpcClient AdminBaton;
+
+	private final void initializeTestcase() {
+		attributeMap = new HashMap<String, String>();
+		attributeMap.put("SCENARIO","<Verify if the report gets opened in same tab when clicked on the completed File Name in "
+				+ "All tasks Page if the check for �Do Not Open Verification Report in New Tab� is enabled>");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "2");
+		attributeMap.put("TESTCASE_ID", "VR_A_0680");
+		attributeMap.put("SVN_REVISION", "76605");
+	}
+
+	public VR_ZA_0680(Browser browser) { 
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+
+	}
+
+	/************************
+	 * Execute the Testcase
+	 * 
+	 * @throws XmlRpcException
+	 * *
+	 ************************/
+	public final void executeTestcase() throws XmlRpcException {
+		 this.objBrowser.objTLM.addReport("[ Testcase | executeTestcase ] : Execution initiated for VR_ZA_0680.",1);
+		 TreeMap<String, TreeMap<String, ArrayList<String>>> map = new TreeMap<String, TreeMap<String, ArrayList<String>>>();
+		 ArrayList<String> list = new ArrayList<String>();
+		 list.add("CheckBox");
+		 list.add("ON");
+		 TreeMap<String, ArrayList<String>> innermap=new TreeMap<String, ArrayList<String>>();
+		 innermap.put("Do not open Verification Report in new tab", list);
+		 map.put("Report Related Settings", innermap);
+		 Others.accessOthers().editbatonSystemSettings(map);
+		 Browser.getBrowserInstance().delay(10);
+		 /**  Profile file. **/
+		 AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		 Vector parameters = new Vector();
+		 parameters.addElement(SuiteUtility.accessSuiteUtility().get_SAS_StorageLocation() + "/Baton Regression/BatonQA/StreamsforPriorityRegression/PackageFormat/MPEGDash"
+				 + "/BTN-10395/DASH_HD_SPE_international_the_trailer_US_07_59_49_Incomplete/DASH_vod.mpd");
+		 try{
+			 AdminBaton.execute("Profiles.profileFile", parameters);
+			 }catch(Exception e){
+				 e.printStackTrace();
+						}
+		 Browser.getBrowserInstance().delay(20);
+		 /************* Open Verification Report. *******************/
+		 Navigator.navigateTo("TASKS");
+		 Profiler.accessProfiler().gotoProfiler();
+		 /**
+		  * Clicking on the file name.
+		  */
+		 for(WebElement elem : ElementParser.accessParser().getListOfElements("a", 
+				 ElementParser.accessParser().processElementAsForm("TEST_FORM").getElementObj())) {
+			 if(elem.getText().trim().equals("DASH_vod.mpd")) {
+				 TLM.accessTLM().addReport("[REPORT | executeTestcase] : Clicked on the file name inorder to open VR. ", 1, "EQ", WebUtility.accessWebUtility().clickElement(elem), 1);
+				 break;
+			 }
+		 }
+		 Browser.getBrowserInstance().delay(5);
+		 WebUtility.accessWebUtility().refreshBrowser();
+		 int result = 0;
+		 ElementParser Elemantparse = ElementParser.accessParser().processElementAsForm("VR_RIGHT_TAB");
+		 WebElement wb1  = Elemantparse.getElementObj();
+		 for (WebElement elem : ElementParser.accessParser().getListOfElements("div",wb1)){
+			 try{
+				 if(elem.getAttribute("title").equals(SuiteUtility.accessSuiteUtility().getValue("Info"))){
+					 elem.click();
+					 result = 1;
+					 break;
+					 }
+				 }catch(Exception e){}
+			 }
+		 TLM.accessTLM().addReport(" Report : report gets opened in same tab when clicked on the completed File Name", 1,"EQ",result,1);
+	}
+
+	/*******************
+	 * Clean the State *
+	 *******************/
+	public final void cleanState() {
+		this.objBrowser.objTLM.addReport(" [ MESS | cleanState ] : Execution initiated for VR_ZA_0680.", 1);
+		AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		try{
+			AdminBaton.execute("Profiles.deleteAllProfiles", new Vector());
+			}catch(Exception e){
+				e.printStackTrace();
+				}
+//		TreeMap<String, TreeMap<String, ArrayList<String>>> map = new TreeMap<String, TreeMap<String, ArrayList<String>>>();
+//		 ArrayList<String> list = new ArrayList<String>();
+//		 list.add("CheckBox");
+//		 list.add("OFF");
+//		 TreeMap<String, ArrayList<String>> innermap=new TreeMap<String, ArrayList<String>>();
+//		 innermap.put("Do not open Verification Report in new tab", list);
+//		 map.put("Report Related Settings", innermap);
+//		 Others.accessOthers().editbatonSystemSettings(map);
+		Navigator.navigateTo("Baton System Settings");
+		Browser.getBrowserInstance().delay(2);
+		SuiteUtility.accessSuiteUtility().waitForPageLoading();
+		Browser.getBrowserInstance().delay(2);
+		/**Click on Edit Button**/
+		for(WebElement ele : ElementParser.accessParser().getListOfElements("span" , 
+				ElementParser.accessParser().processElementAsForm("BOTTOMBUTTON").getElementObj())){
+			if(ele.getText().equals("Edit")){
+				TLM.accessTLM().addReport(" [ REPORT | changePassword ] : Click on Edit Button successfully.", 1, "EQ",
+						WebUtility.accessWebUtility().clickElement(ele) == 1 ? 1 : 0, 1);
+				Browser.getBrowserInstance().delay(4);
+				break;
+			}
+		}
+		/**Click on Checkbox in front of 'Do not open verification report'**/
+		WebElement elem = SuiteUtility.accessSuiteUtility().getCheckBoxAfterText("Do not open Verification Report in new tab");
+		if(elem != null) {
+			TLM.accessTLM().addReport("Checkbox element is found.", 1);
+			if(elem.isSelected()) {
+				TLM.accessTLM().addReport("[REPORT | executeTestcase] : Clicked on Checkbox element. ", 1, "EQ", WebUtility.accessWebUtility().clickElement(elem), 1);
+				Browser.getBrowserInstance().delay(2);
+			}
+			if(elem.isSelected()) {
+				TLM.accessTLM().addReport("[REPORT | executeTestcase] : Clicked on Checkbox element ONCE AGAIN. ", 1, "EQ", WebUtility.accessWebUtility().clickElement(elem), 1);
+				Browser.getBrowserInstance().delay(2);
+			}
+		} else {
+			TLM.accessTLM().addReport("Checkbox element is found.", 0);
+		}
+		/**Click on Save Button***/
+		for(WebElement ele : ElementParser.accessParser().getListOfElements("span" , 
+				ElementParser.accessParser().processElementAsForm("BOTTOMBUTTON").getElementObj())){
+			if(ele.getText().equals("Save")){
+				TLM.accessTLM().addReport(" [ REPORT | changePassword ] : Click on Save Button successfully.", 1, "EQ",
+						WebUtility.accessWebUtility().clickElement(ele) == 1 ? 1 : 0, 1);
+				Browser.getBrowserInstance().delay(4);
+				break;
+			}
+		}
+	}
+}

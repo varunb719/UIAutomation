@@ -1,0 +1,191 @@
+package com.interra.baton.testcaseSuite.VerificationReport;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Vector;
+
+import org.apache.xmlrpc.XmlRpcClient;
+import org.apache.xmlrpc.XmlRpcException;
+import org.openqa.selenium.WebElement;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.MonitorTask;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.VerificationReport;
+import com.interra.baton.library.appSpecificLib.WebUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+import com.interra.baton.library.sustainableLib.ElementParser;
+import com.interra.baton.library.sustainableLib.Table;
+
+public class VR_C_0015 {
+
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	private XmlRpcClient AdminBaton;
+
+	private final void initializeTestcase() {
+		attributeMap = new HashMap<String, String>();
+		attributeMap.put("SCENARIO", "Verify that listing of errors is working fine for Video Node.");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "1");
+		attributeMap.put("TESTCASE_ID", "VR_C_0015");
+		attributeMap.put("SVN_REVISION", "72996");
+	}
+
+	public VR_C_0015(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+
+	}
+
+	/************************
+	 * Execute the Testcase
+	 * 
+	 * @throws XmlRpcException
+	 * *
+	 ************************/
+	public final void executeTestcase() throws XmlRpcException {
+
+		/** Schedule a file for Running Search. **/
+		AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		Vector verifyFileParams = new Vector();
+		verifyFileParams.addElement("Global Test Plan");
+		verifyFileParams.addElement("");
+		verifyFileParams.addElement("High");
+		verifyFileParams.addElement(
+				SuiteUtility.accessSuiteUtility().getSharedStreamPath() + "/H264Bitstreams/2ii/football_3000.264");
+		/*******************************************************************/
+		try {
+			AdminBaton.execute("Tasks.verifyFile", verifyFileParams);
+		} catch (Exception e2) {
+			TLM.accessTLM().addReport(" [ REPORT | Testcase ] : File not get scheduled." + e2.getMessage(), 1, "EQ", 0,
+					1);
+			return;
+		}
+
+		MonitorTask.accessMonitorTask().waitForTaskFinished();
+		
+		Map<String, ArrayList<String>> windowdata = VerificationReport.accessVerificationReport()
+				.openVRInNewWindow("football_3000.264");
+		int flag = 0;
+		VerificationReport.accessVerificationReport().reviewButtonAction("Start Review");
+		VerificationReport.accessVerificationReport().clickRightSectionTab("Errors");
+
+		// A Triangle link for node expansion ( should have tool tip "Collapse
+		// All" when expended and "Expand All" when collapsed)
+		for (WebElement wb : ElementParser.accessParser().getListOfElements("span",
+				ElementParser.accessParser().processElementAsForm("BREADCRUM").getElementObj())) {
+			if (wb.getAttribute("data-dojo-attach-point") != null
+					&& wb.getAttribute("data-dojo-attach-point").equals("expandAll")) {
+				flag += 1;
+				TLM.accessTLM().addReport(
+						" [ REPORT | Testcase ] : Clicking done on the Expand All button of VR of filename football_3000.264 .. ",
+						1, "EQ", WebUtility.accessWebUtility().clickElement(wb) == 1 ? 1 : 0, 1);
+				break;
+			}
+
+			// "Configure Report Display" utility at upper part.
+			ElementParser elementparser = ElementParser.accessParser().processElementAsForm("VR_ACTION_TAB");
+			WebElement wb1 = elementparser.getElementObj();
+			for (WebElement elem : ElementParser.accessParser().getListOfElements("div", wb1)) {
+				try {
+					if (elem.getAttribute("title").equals("Configure Report Display")) {
+						flag += 1;
+						TLM.accessTLM().addReport(
+								" [ REPORT | Testcase ] : Configure Report Display utility at upper part. ", 1, "EQ", 1,
+								1);
+						break;
+					}
+				} catch (Exception e) {
+				}
+			}
+
+		}
+		// Error listing with columns :Error,Synopsis,Timecode(if
+		// present),Type(if selected),Severity.
+		ArrayList<String> list2 = new ArrayList<String>();
+		for (WebElement wbElem : ElementParser.accessParser().getListOfElements("div",
+				ElementParser.accessParser().processElementAsForm("VRREPORTERROR").getElementObj())) {
+			String Node = null;
+			if (null != wbElem.getAttribute("trackname")) {
+				Node = wbElem.getAttribute("trackname");
+				for (WebElement wbElem1 : ElementParser.accessParser().getListOfChildElements(wbElem)) {
+					if (wbElem1.getTagName().equals("div") && wbElem1.getAttribute("role") != null
+							&& wbElem1.getAttribute("role").equals("presentation")) {
+						List<WebElement> list = ElementParser.accessParser().getListOfElements("table", wbElem);
+						ArrayList<String> list1 = new ArrayList<String>();
+						Table objTable0 = new Table(list.get(0));
+						int Row0 = objTable0.getRowCount();
+						int Col0 = objTable0.getColCountOfRow(Row0 - 1);
+						for (int row = 0; row < Row0; row++) {
+							for (int col = 0; col < Col0; col++) {
+								if (objTable0.getCellInstance(row, col).getText() != null
+										&& objTable0.getCellInstance(row, col).getText().length() > 0) {
+									list1.add(objTable0.getCellInstance(row, col).getText());
+								}
+
+							}
+						}
+					}
+				}
+			}
+		}
+		// collapsing
+		for (WebElement wb : ElementParser.accessParser().getListOfElements("span",
+				ElementParser.accessParser().processElementAsForm("BREADCRUM").getElementObj())) {
+			if (wb.getAttribute("data-dojo-attach-point") != null
+					&& wb.getAttribute("data-dojo-attach-point").equals("collapseAll")) {
+				flag += 1;
+				TLM.accessTLM().addReport(
+						" [ REPORT | Testcase ] : Clicking done on the collapseAll  button of VR of filename  Shakira .. ",
+						1, "EQ", WebUtility.accessWebUtility().clickElement(wb) == 1 ? 1 : 0, 1);
+				break;
+			}
+		}
+		for (WebElement wbElem : ElementParser.accessParser().getListOfElements("div",
+				ElementParser.accessParser().processElementAsForm("VRREPORTERROR").getElementObj())) {
+			String Node = null;
+			if (null != wbElem.getAttribute("trackname")) {
+				Node = wbElem.getAttribute("trackname");
+				for (WebElement wbElem1 : ElementParser.accessParser().getListOfChildElements(wbElem)) {
+					if (wbElem1.getTagName().equals("div") && wbElem1.getAttribute("role") != null
+							&& wbElem1.getAttribute("role").equals("presentation")) {
+						List<WebElement> list = ElementParser.accessParser().getListOfElements("table", wbElem);
+						ArrayList<String> list1 = new ArrayList<String>();
+						Table objTable0 = new Table(list.get(0));
+						int Row0 = objTable0.getRowCount();
+						int Col0 = objTable0.getColCountOfRow(Row0 - 1);
+						for (int row = 0; row < Row0; row++) {
+							for (int col = 0; col < Col0; col++) {
+								if (objTable0.getCellInstance(row, col).getText() != null
+										&& objTable0.getCellInstance(row, col).getText().length() > 0) {
+									list1.add(objTable0.getCellInstance(row, col).getText());
+								}
+
+							}
+						}
+					}
+				}
+			}
+		}
+
+		VerificationReport.accessVerificationReport().closeVRInNewWindow(windowdata);
+	}
+
+	/*******************
+	 * Clean the State *
+	 *******************/
+	public final void cleanState() {
+		this.objBrowser.objTLM.addReport(" [ MESS | cleanState ] : Execution initiated for VR_C_0015 ..... ", 1);
+		
+		AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		try {
+			AdminBaton.execute("Tasks.deleteAllTasks", new Vector());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+}

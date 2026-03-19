@@ -1,0 +1,146 @@
+package com.interra.baton.testcaseSuite.MonitorSearch;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.TreeMap;
+
+import org.openqa.selenium.WebElement;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.MonitorTask;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.WebUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+import com.interra.baton.library.sustainableLib.ElementParser;
+import com.interra.baton.library.sustainableLib.Table;
+
+public class POS_GUI_Y153 {
+	
+	private Browser objBrowser;
+	public HashMap<String,String> attributeMap;
+	/***********************
+	 * Testcase Attributes *
+	 ***********************/
+	private final void initializeTestcase() {
+		attributeMap = new HashMap<String, String>();
+		attributeMap.put("SCENARIO","<POS_GUI_Y153: Verify that user can save a search  done by multi selection  for 'Result' field and can reload the saved search.>");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "2");
+		attributeMap.put("TESTCASE_ID", "POS_GUI_Y153");
+		attributeMap.put("SVN_REVISION","91570");	
+	}
+	
+	public POS_GUI_Y153(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+		
+		
+	}
+/************************
+ ** Execute the Testcase *
+************************/
+	public final void executeTestcase() {
+		TLM.accessTLM().addReport(" [ REPORT | executeTestcase ] : Execution initiated for POS_GUI_Y153. ",1);
+		/**Search File via Smart Folder**/
+		TreeMap<String , String> map= new TreeMap<String, String>();
+		List<String> internalList= new ArrayList<String>();
+		ArrayList<String> list=new ArrayList<String>();
+		TreeMap<String, ArrayList<String>> map1=new TreeMap<String, ArrayList<String>>();
+		list.add("Warning");
+		list.add("Failure");
+		map1.put("Result", list);
+		MonitorTask.accessMonitorTask().saveSearchCriteria(map,map1, "OFF", "Result");
+		Browser.getBrowserInstance().delay(5);
+		/**Reload the page.**/
+		WebUtility.accessWebUtility().refreshBrowser();
+//		/**
+//		 * Now Again Going on Search Page
+//		 */
+//		SuiteUtility.accessSuiteUtility().selectMenuTab("TASKS", 1);
+//		Browser.getBrowserInstance().delay(5);
+//		for (WebElement elem : ElementParser.accessParser().getListOfElements("a",
+//				ElementParser.accessParser().processElementAsForm("MENU_FORM").getElementObj())) {
+//			if (elem.getText().trim().equals(SuiteUtility.accessSuiteUtility().getValue("Search"))) {
+//				TLM.accessTLM().addReport(
+//						" [ REPORT | Testcase ] : Clicking done on the " + elem.getText().trim() + " .. ", 1, "EQ",
+//						WebUtility.accessWebUtility().clickElement(elem) == 1 ? 1 : 0, 1);
+//				break;
+//			}
+//		}
+//		Browser.getBrowserInstance().delay(5);
+
+		/**
+		 * Now Click on Search Query
+		 * 
+		 */
+		int flag=0;
+		ElementParser elementparser = ElementParser.accessParser().processElementAsForm("DELETESEARCHQUERY");
+		WebElement wb = elementparser.getElementObj();
+		for (WebElement elem : ElementParser.accessParser().getListOfElements("span", wb)) {
+			if (null != elem.getAttribute("name") && elem.getAttribute("name").equals("Result") && elem.isDisplayed()) {
+				flag ++;
+				TLM.accessTLM().addReport(
+						" [ REPORT | Testcase ] : Clicking on   " + elem.getAttribute("name") + "..... ", 1, "EQ",
+						WebUtility.accessWebUtility().clickElement(elem) == 1 ? 1 : 0, 1);
+				break;
+			}
+		}
+
+		Browser.getBrowserInstance().delay(10);
+		TLM.accessTLM().addReport("[REPORT | executeTestcase] : Saved Search can be reloaded. ", 1, "EQ", flag, 1);
+		/**
+		 * Again Checking for the table is displaying the correct Value
+		 */
+		internalList = this.conditionCheck();
+		TLM.accessTLM().addReport("[REPORT | executeTestcase] : Obtained List is : "+internalList, 1);
+		TLM.accessTLM().addReport("[REPORT | executeTestcase] : Size of obtained List is : "+internalList.size(), 1);
+		if(internalList.size()==72 && internalList.contains("13033b03.mp3") && internalList.contains("Profile.gxf")) {
+			TLM.accessTLM().addReport(
+					"[REPORT | executeTestcase] : Proper Files are displayed from saved query of smart folder search.  ",
+					1, "EQ", 1, 1);
+		} else {
+			TLM.accessTLM().addReport(
+					"[REPORT | executeTestcase] : Proper Files are displayed from saved query of smart folder search.  ",
+					1, "EQ", 0, 1);
+		}
+	}
+		
+	/**
+	 * This method is used to verify the result
+	 */
+	private List<String> conditionCheck(){
+		Browser.getBrowserInstance().delay(5);
+		  int fileName = -1;
+		  for (WebElement elem : ElementParser.accessParser().getListOfElements("table",
+					ElementParser.accessParser().processElementAsForm("SEARCHTABLE").getElementObj())){
+			  Table objTable = new Table(elem);
+				fileName = objTable.getColIdxOfHeader("File");
+				if (fileName > 0 )
+					break;
+		  }
+		  List<String> list1= new ArrayList<String>();
+	      	  List<WebElement> l= new ArrayList<WebElement>();
+	      	  l=ElementParser.accessParser().getListOfElements("table",
+						ElementParser.accessParser().processElementAsForm("SEARCHTABLE").getElementObj());
+		  for (WebElement elem : l){
+        Table objTable = new Table(elem);  
+	        	for(WebElement ele : objTable.getElementObjListOfCell(0, fileName) ){
+                  list1.add(ele.getText());
+		  }
+		  }
+		list1=SuiteUtility.accessSuiteUtility().removeDuplicates(list1);
+		return list1;
+	}
+	
+	/*******************
+	 * Clean the State *
+	 *******************/
+	public final void cleanState()
+	{
+		TLM.accessTLM().addReport(" [ MESS | cleanState ] : Execution initiated for POS_GUI_Y153. ",1);
+     }
+}
+
+

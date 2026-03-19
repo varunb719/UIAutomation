@@ -1,0 +1,183 @@
+package com.interra.baton.testcaseSuite.SmartFolder_SHD;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.TreeMap;
+
+import org.apache.xmlrpc.XmlRpcClient;
+import org.apache.xmlrpc.XmlRpcException;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.Navigator;
+import com.interra.baton.library.appSpecificLib.SmartFolder;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.WebUtilityNew;
+import com.interra.baton.library.sustainableLib.Browser;
+
+public class SF_E_111 {
+
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	// private RootStructure root;
+	private String JSESSIONID = "";
+	private String ipPort1 = null;
+	TreeMap<String, String> map;
+	private XmlRpcClient AdminBaton;
+	TreeMap<String, String[]> map1;
+	int HTTP;
+	int TCP;
+	int UDP;
+
+	/***********************
+	 * Testcase Attributes *
+	 ***********************/
+	private final void initializeTestcase() {
+
+		attributeMap = new HashMap<String, String>();
+		attributeMap.put("SCENARIO",
+				"Check Content info once folder is registered as Smart folder and related Files Settings are specified MOV with WAV");
+		attributeMap.put("JIRA_ID", "");
+		attributeMap.put("PRIORITY", "1");
+		attributeMap.put("TESTCASE_ID", "SF_E_111");
+		attributeMap.put("SVN_REVISION", "94856");
+	}
+
+	public SF_E_111(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+	}
+
+	/************************
+	 * Execute the Testcase
+	 * 
+	 * @throws IOException
+	 * @throws XmlRpcException
+	 * *
+	 ************************/
+	public final void executeTestcase() throws XmlRpcException, IOException {
+		this.objBrowser.objTLM.addReport(" [ Testcase | executeTestcase ] : Execution initiated for SF_E_111 ..... ",
+
+				1);
+		String path = SuiteUtility.accessSuiteUtility().getSharedLocationPath() + "/BatonDump/WatchDump/SF_E_111";
+
+		SmartFolder.accessSmartFolder().createNewDirectorywithPath(path);
+
+		TreeMap<String, String[]> map = new TreeMap<String, String[]>();
+		map.put("Path", new String[] { path });
+		map.put("Name:", new String[] { "SmartFolderAutomation" });
+
+		String filePath = SuiteUtility.accessSuiteUtility().get_SATA_StorageLocation();
+		
+		SuiteUtility.accessSuiteUtility().filecopy(filePath+"/Baton/Baton Customer/JIRA/Unknown Customer/BTN-14724/EHD~888189E/EHD~888189E_ITAR.WAV",path);
+		SuiteUtility.accessSuiteUtility().filecopy(filePath+"/Baton/Baton Customer/JIRA/Unknown Customer/BTN-14724/EHD~888189E/EHD~888189E_ITAL.WAV",path);
+		
+		SmartFolder.accessSmartFolder().registerSmartFolderInAdvanceModeUsing_API(path);
+
+		/**
+		 * Adding the Pre QC condition
+		 */
+		TreeMap<String, TreeMap<String, String[]>> outermap = new TreeMap<String, TreeMap<String, String[]>>();
+		TreeMap<String, String[]> innemap = new TreeMap<String, String[]>();
+		TreeMap<String, String[]> inneMap1 = new TreeMap<String, String[]>();
+		TreeMap<String, String[]> inneMap2 = new TreeMap<String, String[]>();
+		innemap.put("Filter Name", new String[] { "PreQC" });
+		outermap.put("Basic Information", innemap);
+		inneMap1.put("File Properties", new String[] { "File Name", "matches", "*" });
+		outermap.put("Criteria selection:", inneMap1);
+		inneMap2.put("QC", new String[] { "AllFormatTestPlan" });
+		outermap.put("Perform this action", inneMap2);
+		SmartFolder.accessSmartFolder().addPrePostQC(outermap, path, "Pre QC");
+
+		/**
+		 * After adDding Post QC Edit The Filter
+		 */
+
+		Navigator.navigateTo("Smart Folders");
+		SmartFolder.accessSmartFolder().NavigateToSmartFolderSettings(path);
+		Browser.getBrowserInstance().delay(1);
+		SuiteUtility.accessSuiteUtility().clickOnButtonWithDOJO("editSettingsButton");
+
+		
+		/*Enabling Media COntent CheckBox watching*/
+		
+		for(int i = 1 ; i<=1;i++){
+			
+			String xpathMediaContentCheckBox = "//div[@class = 'auxFileSF']//tr["+i+"]//label[contains(text(), 'Media content')]";
+			
+			this.objBrowser.objTLM
+     		.addReport(" [Report::MonitorTask] : Enabling Media Content CheckBox ", 1,"EQ",WebUtilityNew.accessWebUtilityNew().clickElement(objBrowser.getDriverInstance().findElement(By.xpath(xpathMediaContentCheckBox))), 1);
+		}
+		
+		
+		
+		/*Setting Text in Related File text field*/
+		String[] relatedFiles = {"EHD~888189E_ITAR.WAV"};
+		
+		for(int i = 1 ; i<=1;i++){
+			String xpathRelatedFiles = "//div[@class = 'auxFileSF']//tr["+i+"]//input[@name = 'auxfiles']";
+			this.objBrowser.objTLM
+     		.addReport(" [Report::MonitorTask] : Setting Text in Related File text field", 1,"EQ",WebUtilityNew.accessWebUtilityNew().setElementText(objBrowser.getDriverInstance().findElement(By.xpath(xpathRelatedFiles)), relatedFiles[i-1]),1);
+		}
+		
+		
+		
+		/*Setting Text in For File text field*/
+		String[] ForFiles = {"EHD~888189E_ITAL.WAV"};
+		
+		for(int i = 1 ; i<=1;i++){
+			String xpathForFiles = "//div[@class = 'auxFileSF']//tr["+i+"]//input[@name = 'file']";
+			this.objBrowser.objTLM
+     		.addReport(" [Report::MonitorTask] : Setting Text in For File text field", 1,"EQ",WebUtilityNew.accessWebUtilityNew().setElementText(objBrowser.getDriverInstance().findElement(By.xpath(xpathForFiles)), ForFiles[i-1]),1);
+		}
+		
+
+		int report = SuiteUtility.accessSuiteUtility().clickOnButtonWithDOJO("saveSettingsButton");
+		TLM.accessTLM().addReport(
+				" [ REPORT | editSetting ] : Clicking on the Save button for the edit setting page in the Smart Folder.........",
+				1, "EQ", report, 1);
+		
+		
+		Navigator.navigateTo("Smart Folders");
+		SmartFolder.accessSmartFolder().NavigateToSFExplorer(path);
+
+		// Click on file in UI
+
+		WebElement elem = Browser.getBrowserInstance().getDriverInstance()
+				.findElement(By.xpath("//div[@id='name_EHD~888189E_ITAL.WAV']"));
+
+		TLM.accessTLM().addReport("Clicking on the file to open Content info Output", 1, "EQ",
+				WebUtilityNew.accessWebUtilityNew().clickElement(elem), 1);
+
+		Browser.getBrowserInstance().delay(10);
+		
+		List <WebElement> countofLpcmLabels =   Browser.getBrowserInstance().getDriverInstance().findElements(By.xpath("//span[text()='Lpcm Audio']"));
+		
+
+		TLM.accessTLM().addReport(" [ REPORT | Testcase ] : All 5  tracks are available in content info output", 1,
+				"EQ", countofLpcmLabels.size()==2 ? 1 : 0, 1);
+
+	}
+
+	/*******************
+	 * Clean the State *
+	 *******************/
+	public final void cleanState() {
+
+		this.objBrowser.objTLM.addReport(" [ Testcase | cleanState ] : Execution initiated for SF_E_111 ..... ", 1);
+		try {
+			SmartFolder.accessSmartFolder().deleteSmartFolderAPI();
+		} catch (Exception e) {
+
+		}
+
+		String path = SuiteUtility.accessSuiteUtility().getSharedLocationPath() + "/BatonDump/WatchDump/SF_E_111";
+
+		SmartFolder.accessSmartFolder().deleteCreatedDirectory(path);
+
+	}
+
+}

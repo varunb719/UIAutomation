@@ -1,0 +1,258 @@
+package com.interra.baton.testcaseSuite.SmartFolder_SHD;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.TreeMap;
+import java.util.Vector;
+
+import org.apache.xmlrpc.XmlRpcClient;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.MonitorTask;
+import com.interra.baton.library.appSpecificLib.NetworkServices;
+import com.interra.baton.library.appSpecificLib.SmartFolder;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+
+public class SF_A_485 {
+
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	// private RootStructure root;
+	private String JSESSIONID = "";
+	private String ipPort1 = null;
+	TreeMap<String, String> map;
+	private XmlRpcClient AdminBaton;
+	TreeMap<String, String[]> map1;
+	int HTTP ;
+	int TCP ;
+	int UDP ;
+	/***********************
+	 * Testcase Attributes *
+	 ***********************/
+	private final void initializeTestcase() {
+
+		attributeMap = new HashMap<String, String>();
+		attributeMap
+				.put("SCENARIO",
+						"<Check that if the pre-QC criteria is met then no email alert for  details of criteria which failed to match.>");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "3");
+		attributeMap.put("TESTCASE_ID", "SF_A_485");
+		attributeMap
+				.put("SVN_REVISION",
+						"73614");
+	}
+
+	public SF_A_485(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+	}
+
+	/************************
+	 * Execute the Testcase *
+	 ************************/
+	public final void executeTestcase() {
+		
+		
+		
+		this.objBrowser.objTLM
+				.addReport(
+						" [ Testcase | executeTestcase ] : Execution initiated for SF_A_485 ..... ",
+		
+						1);
+		/**
+		 * Register Smart Folder
+		 *
+		 */
+		HashMap<String,String> Values = SuiteUtility.accessSuiteUtility().getMailDetails();
+		HashMap<String, String> data = new HashMap<String, String>();
+		// Clean Email Queue.
+				NetworkServices.accessNetworkSer().ClearEMailQueue();
+		this.HTTP = SuiteUtility.accessSuiteUtility().InitiateTCPUDPListener("HTTP");
+		this.TCP = SuiteUtility.accessSuiteUtility().InitiateTCPUDPListener("TCP");
+		this.UDP = SuiteUtility.accessSuiteUtility().InitiateTCPUDPListener("UDP");
+		
+	    String path=SuiteUtility.accessSuiteUtility().getSharedLocationPath()+"/BatonDump/WatchDump/watch_1";
+	    String filePath = SuiteUtility.accessSuiteUtility().getSharedStreamPath();
+	    int Count = SuiteUtility.accessSuiteUtility().getNumberOfMails(Values);
+	    SuiteUtility.accessSuiteUtility().filecopy(filePath+"/MXFStreams/2232.mxf",path);
+	    
+	    
+		TreeMap<String, String[]> map= new TreeMap<String, String[]>();
+		map.put("Path",new String[]{path});
+		map.put("Name:",new String[]{ "SmartFolderAutomation"});
+	
+//		SmartFolder.accessSmartFolder().registerSmartFolder(map);
+		
+		/**
+		 * Change the Smart folder to Advance mode
+		 */
+//	    //SmartFolder.accessSmartFolder().changeSmartFoldertoAdvanceMode(path);
+		
+		SmartFolder.accessSmartFolder().registerSmartFolderInAdvanceModeUsing_API(path);
+	    
+	    /**
+	     * Adding the Pre QC condition
+	     */
+		  TreeMap<String, TreeMap<String,String[]>> outermap= new TreeMap<String, TreeMap<String,String[]>>();
+		  TreeMap<String, String[]> innemap= new TreeMap<String, String[]>();
+		  TreeMap<String, String[]> inneMap1= new TreeMap<String, String[]>();
+		  TreeMap<String, String[]> inneMap2= new TreeMap<String, String[]>();
+		  innemap.put("Filter Name", new String[]{"Test"});
+		  outermap.put("Basic Information", innemap);
+		  inneMap1.put("Content", new String[]{"Content Type","is in","Material eXchange Format"});
+		  outermap.put("Criteria selection:", inneMap1);
+		  inneMap2.put("QC", new String[]{"Material eXchange Format (MXF) Test Plan"});
+		  outermap.put("Perform this action", inneMap2);
+		  
+		  SmartFolder.accessSmartFolder().addPrePostQC(outermap,path,"Pre QC");
+		  
+		  
+		 
+		  
+		  /**
+		   * Now Adding the Default Pre QC
+		   */
+		  
+		   outermap=new TreeMap<String, TreeMap<String,String[]>>();
+		   inneMap2= new TreeMap<String, String[]>();
+		   inneMap2.put("QC", new String[]{"General eXchange Format (GXF) Test Plan"});
+		   outermap.put("Perform these actions:", inneMap2);
+		   TreeMap<String, TreeMap<String, String[]>> outermap1=new TreeMap<String, TreeMap<String, String[]>>();
+			TreeMap<String, String[]> inneMap4= new TreeMap<String, String[]>();
+			inneMap4.put("Send an E-mail Alert:", new String[]{Values.get("User")});
+			inneMap4.put("E-mail Template:", new String[]{"New Template"});
+			inneMap4.put("Send a TCP Alert:", new String[]{SuiteUtility.accessSuiteUtility().getSystemIP(),"1729"});
+			inneMap4.put("Send a UDP Alert:", new String[]{SuiteUtility.accessSuiteUtility().getSystemIP(),"1234"});
+			inneMap4.put("Send an HTTP Alert:", new String[]{"http://"+SuiteUtility.accessSuiteUtility().getSystemIP()+":8088"});
+		  	outermap1.put("Task is started", inneMap4);
+		   
+		   
+		   SmartFolder.accessSmartFolder().addPrePostDefaultActionWithAlerts(outermap,outermap1,path,"Pre QC");
+		   
+		   ArrayList<String> list=new ArrayList<String>();
+			  list.add(path);
+			SmartFolder.accessSmartFolder().smartFolderResumeWatching(list, "Pick up files which have been added in meantime");
+			
+			list.clear();
+			
+	list= (ArrayList<String>) MonitorTask.accessMonitorTask().getAllTaskWithIncreasedTimeLimit_UsingAPI_For_SF();
+	if(list.contains("Thumbs.db") ){
+		list.remove("Thumbs.db");
+	}
+	try{
+		list.remove(".DS_Store");
+	}
+	catch(Exception e){
+		
+	}
+	if(list.size()==1 && list.contains("2232.mxf")){
+		
+	  	 this.objBrowser.objTLM
+			.addReport(" [Report::SmartFolder] : Correct Files are Processed..................", 1,"EQ",1,1);
+
+	  }
+	else{
+	this.objBrowser.objTLM
+	.addReport(" [Report::SmartFolder] : Correct Files are Processed   "+ list+".................", 1,"EQ",0,1);
+		}
+		
+	MonitorTask.accessMonitorTask().waitForTaskFinished();
+	
+Browser.getBrowserInstance().delay(90);
+
+	
+	
+	
+    data = SuiteUtility.accessSuiteUtility().getMailContents(Values, Count);
+   
+	
+    if( data==null)
+			TLM.accessTLM().addReport("[REPORT | Testcase] :No mail Subject is recevied.",1,"EQ",1, 1);
+		else
+			TLM.accessTLM().addReport("[REPORT | Testcase] :No mail Subject is recevied.",1,"EQ",0, 1);
+    
+    
+    /**
+     * 
+     */
+    /**  Get data from HTTP.  */
+		HashMap<String,String> http = new HashMap<String,String>();
+		HashMap<String,String> tcp = new HashMap<String,String>();
+		HashMap<String,String> udp = new HashMap<String,String>();
+		try {
+			http = SuiteUtility.accessSuiteUtility().getlistenerData("HTTP");
+			System.out.println("No HTTP mail is Recived  "+http);
+			if(http.isEmpty()){
+				TLM.accessTLM().addReport("[REPORT | Testcase] :No HTTP mail is Recived.",1,"EQ",1, 1);
+			}else{
+				TLM.accessTLM().addReport("[REPORT | Testcase] :No HTTP mail is Recived.",1,"EQ",0, 1);
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		/**  Get data from TCP.  */
+		try {
+			tcp = SuiteUtility.accessSuiteUtility().getlistenerData("TCP");
+			System.out.println("No TCP mail is received   "+tcp);
+			if(tcp.isEmpty()){
+				TLM.accessTLM().addReport("[REPORT | Testcase] :No TCP mail is received  ",1,"EQ",1, 1);
+			}else{
+				TLM.accessTLM().addReport("[REPORT | Testcase] : No TCP mail is received    ",1,"EQ",0, 1);
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		/**  Get data from UDP.  */
+		try {
+			udp = SuiteUtility.accessSuiteUtility().getlistenerData("UDP");
+			System.out.println("No UDP mail is received      "+udp);
+			if(udp.isEmpty()){
+				TLM.accessTLM().addReport("[REPORT | Testcase] : No UDP mail is received   .",1,"EQ",1, 1);
+			}else{
+				TLM.accessTLM().addReport("[REPORT | Testcase] : No UDP mail is received   ",1,"EQ",0, 1);
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	
+	}
+		
+	
+	
+	
+	
+
+	/*******************
+	 * Clean the State *
+	 *******************/
+	public final void cleanState() {
+
+		this.objBrowser.objTLM
+				.addReport(
+						" [ Testcase | cleanState ] : Execution initiated for SF_A_485 ..... ",
+						1);
+		try{
+		SmartFolder.accessSmartFolder().deleteSmartFolderAPI();
+		}
+		catch(Exception e){
+			
+		}
+		/**  Delete Task. */
+		AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		try{
+			AdminBaton.execute("Tasks.deleteAllTasks", new Vector());
+			}catch(Exception e){
+				e.printStackTrace();
+				}
+		SuiteUtility.accessSuiteUtility().killprocess(this.HTTP);
+		SuiteUtility.accessSuiteUtility().killprocess(this.TCP);
+		SuiteUtility.accessSuiteUtility().killprocess(this.UDP);
+		String path=SuiteUtility.accessSuiteUtility().getSharedLocationPath()+"/BatonDump/WatchDump/watch_1";
+		SuiteUtility.accessSuiteUtility().deleteFileAndFolder(path);
+	}
+
+}

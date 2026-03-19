@@ -1,0 +1,187 @@
+package com.interra.baton.testcaseSuite.SmartFolder_SHD;
+
+
+import java.util.*;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.Vector;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+
+import org.apache.xmlrpc.XmlRpcClient;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.WebDriver;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.guiDataBase.MonitorTaskOR;
+import com.interra.baton.library.appSpecificLib.MonitorTask;
+import com.interra.baton.library.appSpecificLib.SmartFolder;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.WebUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+
+public class SF_A_1032 {
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	TreeMap<String, String> map;
+	private XmlRpcClient AdminBaton;
+	TreeMap<String, String[]> map1;
+
+	/* Testcase Attributes *
+	 ***********************/
+	private final void initializeTestcase() {
+
+		attributeMap = new HashMap<String, String>();
+		attributeMap
+		.put("SCENARIO","Check that 'Started At and Finished At' rows are displayed with time in Action details in Task page, Report Preview and Task Action Details in VR when files is scheduled from smart folder");
+		attributeMap.put("JIRA_ID", "");
+		attributeMap.put("PRIORITY", "2");
+		attributeMap.put("TESTCASE_ID", "SF_A_1032");
+		attributeMap.put("SVN_REVISION","");
+	}
+
+	public SF_A_1032(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+	}
+	/************************
+	 * Execute the Testcase *
+	 ************************/
+	public final void executeTestcase() {
+		this.objBrowser.objTLM.addReport(" [ Testcase | executeTestcase ] : Execution initiated for SF_A_1032 ..... ",1);
+		
+		/** register a smart folder**/
+		String path=SuiteUtility.accessSuiteUtility().getSharedLocationPath()+"/BatonDump/WatchDump/watch_1";
+		String mov = SuiteUtility.accessSuiteUtility().getSharedLocationPath() + "/BatonDump/WatchDump/quar_1";	
+		
+		SuiteUtility.accessSuiteUtility().deleteFileAndFolder(path);
+		SuiteUtility.accessSuiteUtility().deleteFileAndFolder(mov);
+		String filePath = SuiteUtility.accessSuiteUtility().get_SAS_StorageLocation();
+		SuiteUtility.accessSuiteUtility().filecopy(filePath + "\\Baton Regression\\Oliver_Data\\Data1\\TestStreams\\MP4Streams\\CCD_final.mp4", path);
+			
+	    SmartFolder.accessSmartFolder().registerSmartFolderInAdvanceModeUsing_API(path);
+	    
+	    /**
+	     * Adding the Pre QC condition
+	     */
+		  TreeMap<String, TreeMap<String,String[]>> outermap= new TreeMap<String, TreeMap<String,String[]>>();
+		  TreeMap<String, String[]> innemap= new TreeMap<String, String[]>();
+		  TreeMap<String, String[]> inneMap1= new TreeMap<String, String[]>();
+		  TreeMap<String, String[]> inneMap2= new TreeMap<String, String[]>();
+		  innemap.put("Filter Name", new String[]{"PREQC"});
+		  outermap.put("Basic Information", innemap);
+		  inneMap1.put("File Properties", new String[]{"File Name","matches","*.*"});	
+		  outermap.put("Criteria selection:", inneMap1);
+		  inneMap2.put("QC", new String[]{"Global Test Plan"});
+		  outermap.put("Perform this action", inneMap2);
+		  SmartFolder.accessSmartFolder().addPrePostQC(outermap, path,"Pre QC");
+		  
+		  /**in Post qc with move operation and with all reports option**/ 
+		
+		  outermap= new TreeMap<String, TreeMap<String,String[]>>();
+		   innemap= new TreeMap<String, String[]>();
+		   inneMap1= new TreeMap<String, String[]>();
+		   inneMap2= new TreeMap<String, String[]>();
+		   innemap.put("Filter Name", new String[]{"POSTQC"});
+		   outermap.put("Basic Information", innemap);
+		   inneMap1.put("File Properties", new String[]{"File Name","matches","*.*"});
+		   outermap.put("Criteria selection:", inneMap1);
+		   inneMap2.put("Move", new String[]{mov});
+		   outermap.put("Perform this action", inneMap2);
+		   SmartFolder.accessSmartFolder().addPrePostQC(outermap,path,"Post QC");
+		   
+		   outermap= new TreeMap<String, TreeMap<String,String[]>>();
+			TreeMap<String, String[]> innerMap3= new TreeMap<String, String[]>();
+			innerMap3.put("PDF", new String[] {"With File"});
+			innerMap3.put("XML", new String[] {"With File"});
+			innerMap3.put("XLS", new String[] {"With File"});
+			innerMap3.put("BVR", new String[] {"With File"});
+			innerMap3.put("JSON", new String[] {"With File"});
+			outermap.put("Copy Report", innerMap3);
+
+			SmartFolder.accessSmartFolder().editSmartFolderAdvancemode(outermap,path,"POSTQC");
+			
+			/**When move operation is going on navigate to report preview and cancel the remaining operation**/
+			/**** Schedule a stream through smart folder . ****/
+			ArrayList<String> list = new ArrayList<String>();
+			list.add(path);
+			SmartFolder.accessSmartFolder().smartFolderResumeWatching(list,"Pick up files which have been added in meantime");
+			
+			/**** Let post-qc action get complete. ****/
+			list.clear();
+			//Browser.getBrowserInstance().delay(20);
+		//	MonitorTask.accessMonitorTask().waitForTaskFinished();
+			list=(ArrayList<String>) MonitorTask.accessMonitorTask().getAllTaskWithIncreasedTimeLimit_UsingAPI_For_SF();
+	        if(list.size()==1 && list.get(0).equals("CCD_final.mp4")){
+	        	 this.objBrowser.objTLM
+	     		.addReport(" [Report::MonitorTask] : The File is Scheduled by Smart Folder .......", 1,"EQ",1,1);
+	        	 
+	        }
+	        else{
+	        	 this.objBrowser.objTLM
+		     		.addReport(" [Report::MonitorTask] : The File is Scheduled by Smart Folder ...."+list, 1,"EQ",0,1);
+	        	 return;
+	        }
+	        
+			/**** Open Report preview of the stream. ****/
+//	        MonitorTask.accessMonitorTask().waitForTaskFinished();
+			MonitorTask.accessMonitorTask().getReportPreviewClick("CCD_final.mp4");
+			
+			WebElement action = MonitorTaskOR.getDisplayedElement("ACTION_DETAILS");
+			TLM.accessTLM().addReport("[REPORT | executeTestcase] : Clicked on action detail. ", 1, "EQ",
+					WebUtility.accessWebUtility().clickElement(action), 1);
+					
+			    Browser.getBrowserInstance().delay(5);
+			int ans=SuiteUtility.accessSuiteUtility().clickOnSpanTagWithText("Cancel Pending Actions");
+			if(ans==1) {
+				TLM.accessTLM().addReport("clicked",1,"EQ",1,1);
+			}
+			Browser.getBrowserInstance().delay(80);
+			/**Check Action details in Task page, Report Preview and Task Action Details**/
+			   WebElement c=SuiteUtility.accessSuiteUtility().getTdText("move");
+			   //WebElement b=SuiteUtility.accessSuiteUtility().getTdText("move");
+			   WebElement e=c.findElement(By.xpath(".//following::td[2]"));
+				WebElement e1=c.findElement(By.xpath(".//following::td[3]"));
+				if(!e.getText().contains("---") || !e1.getText().contains("---")) {
+					TLM.accessTLM().addReport("Started At and Finished At' rows should be displayed with time for move operation.", 1,"EQ",1,1);
+				}
+				else {
+					TLM.accessTLM().addReport("Started At and Finished At' rows should be displayed with time for move operation.", 1,"EQ",0,1);
+				}
+				
+			Browser.getBrowserInstance().delay(80);
+	List<WebElement> arr=Browser.getBrowserInstance().getDriverInstance().findElements(By.xpath("//td[text()='copy report']"));
+		//System.out.println(arr.size());
+		for(WebElement elem:arr) {
+				 WebElement a=elem.findElement(By.xpath(".//following::td[2]"));;
+			     WebElement b=elem.findElement(By.xpath(".//following::td[3]"));
+				if(a.getText().contains("---") || b.getText().contains("---")) {
+					TLM.accessTLM().addReport("for reports 3 lines (---) should be displayed in 'Started At and Finished At' rows.", 1,"EQ",1,1);
+					return ;
+				}
+		}
+		WebElement cancel = MonitorTaskOR.getDisplayedElement("CANCEL");
+		TLM.accessTLM().addReport("[REPORT | executeTestcase] : Closed POP UP", 1, "EQ",
+				WebUtility.accessWebUtility().clickElement(cancel), 1);
+		
+		
+			TLM.accessTLM().addReport("for reports 3 lines (---) should be displayed in 'Started At and Finished At' rows.", 1,"EQ",0,1);			
+		  
+ 
+	}
+	public final void cleanState() {
+		this.objBrowser.objTLM.addReport(" [ Testcase | cleanState ] : Execution initiated for SF_A_1032 ..... ",1);
+		SuiteUtility.accessSuiteUtility().DeleteAllTasksAPI();
+		SmartFolder.accessSmartFolder().DeleteAllSmartFolder();
+	
+      
+	}
+}
+

@@ -1,0 +1,107 @@
+package com.interra.baton.testcaseSuite.Testplan;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Scanner;
+import java.util.Vector;
+
+import org.apache.xmlrpc.XmlRpcClient;
+import org.apache.xmlrpc.XmlRpcException;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebElement;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.Home;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.Testplan;
+import com.interra.baton.library.appSpecificLib.WebUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+import com.interra.baton.library.sustainableLib.ElementParser;
+import com.interra.baton.library.sustainableLib.Table;
+
+public class TP_A_0755 {
+
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	private XmlRpcClient AdminBaton;
+
+	private final void initializeTestcase() {
+		attributeMap = new HashMap<String, String>();
+		attributeMap.put("SCENARIO","Verify that an imported/inactive test plan can be searched on the Test Plan page");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "2");
+		attributeMap.put("TESTCASE_ID", "TP_A_0755");
+		attributeMap.put("SVN_REVISION", "77807");
+	}
+	public TP_A_0755(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+
+	}
+
+	/************************
+	 * Execute the Testcase *
+	 ************************/
+	public final void executeTestcase() {
+		
+		String filepath = "Alllogandcheckenabledwithrestriction_5.4.xml";
+		Testplan.accessTestplan().importTestplan(filepath);
+		
+		List<WebElement> list = new ArrayList<WebElement>();
+		list = ElementParser.accessParser().getListOfElements("input",
+				ElementParser.accessParser().processElementAsForm("BREADCRUM").getElementObj());
+		for (WebElement web : list) {
+			if (web.getAttribute("class") != null && web.getAttribute("class").equalsIgnoreCase("searchinput")) {
+				web.clear();
+				web.click();
+				web.sendKeys("Alllogandcheckenabledwithrestriction_5.4");
+				web.sendKeys(Keys.ENTER);
+				break;
+			}
+		}
+		Browser.getBrowserInstance().delay(5);
+		List<String> testPlanName = new ArrayList<String>();
+		ElementParser elementparser = ElementParser.accessParser().processElementAsForm("CENTER_FORM");
+		WebElement wb = elementparser.getElementObj();
+		try {
+			for (WebElement tab : ElementParser.accessParser().getListOfElements("table", wb)) {
+				Table objTable = new Table(tab);
+				try {
+					for (WebElement ele : objTable.getElementObjListOfCell(0, 1)) {
+						System.out.println("The Element in the " + ele.getText());
+						testPlanName.add(ele.getText());
+					}
+				} catch (Exception e) {
+				}
+			}
+		} catch (Exception e) {
+		}
+		System.out.println("The Test Plan found is " + testPlanName);
+		if (testPlanName.contains("Alllogandcheckenabledwithrestriction_5.4")) {
+			this.objBrowser.objTLM.addReport(
+					" [ REPORT | Testcase ] :  User is able to search inactive test plan",1, "EQ", 1, 1);
+
+		} else {
+			this.objBrowser.objTLM.addReport(
+					" [ REPORT | Testcase ] :  User is able to search inactive test plan",1, "EQ", 0, 1);
+		}
+
+	}
+	/*******************
+	 * Clean the State
+	 * 
+	 * @throws XmlRpcException
+	 * *
+	 *******************/
+
+	public final void cleanState() throws XmlRpcException {
+		this.objBrowser.objTLM.addReport(" [ MESS | cleanState ] : Execution initiated for TP_A_1253, TP_A_1254, TP_A_1255 ..... ", 1);
+		Testplan.accessTestplan().RemoveTestPlanUsingAPI("Alllogandcheckenabledwithrestriction_5.4");
+	}
+
+	
+}

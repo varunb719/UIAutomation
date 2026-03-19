@@ -1,0 +1,187 @@
+package com.interra.baton.testcaseSuite.Testplan;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Scanner;
+import java.util.TreeMap;
+import java.util.Vector;
+
+import org.apache.xmlrpc.XmlRpcClient;
+import org.apache.xmlrpc.XmlRpcException;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+import com.interra.baton.controller.TLM;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.appSpecificLib.Testplan;
+import com.interra.baton.library.appSpecificLib.WebUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+import com.interra.baton.library.sustainableLib.ElementParser;
+import com.interra.baton.library.sustainableLib.Table;
+
+public class TP_J_0046 {
+	
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	ElementParser elementparser1=null;
+	private XmlRpcClient AdminBaton;
+	WebElement wb=null;
+	int Row,Col;
+	int flag=0;
+
+	private final void initializeTestcase() {
+		attributeMap = new HashMap<String, String>();
+		attributeMap.put("SCENARIO","<Verify drop down options for Partial Quality Analysis. .....>");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "2");
+		attributeMap.put("TESTCASE_ID", "TP_J_0046");
+		attributeMap.put("SVN_REVISION","71544");	
+	}
+	public TP_J_0046(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+		
+	}
+
+/************************
+ * Execute the Testcase 
+ * @throws XmlRpcException *
+ ************************/
+	public final void executeTestcase() throws XmlRpcException {
+		List<String> finalList = new ArrayList<String>();
+		List<String> goldenList = Arrays.asList
+("Black Bars","Black Frames","Color Bars","File Information","Freeze Frames" ,"Language","Loudness","Silence","Subtitle","Telecaller Identification","Test Tone","Video Dropout","Video Signal Levels");		
+		//[Black Bars, Black Frames, Color Bars, File Information, Freeze Frames, Language, Loudness, Silence, Subtitle, Telecaller Identification, Test Tone, Video Dropout, Video Signal Levels]
+		//Calling importing and copy testplan Api 
+		Testplan.accessTestplan().RemoveAndImportTestPlan("Global Test Plan");
+		AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		Object object = null ;
+		Vector para = new Vector();
+		para.addElement("Global Test Plan");
+		para.addElement("TP_J_0046");
+		try{
+			object = AdminBaton.execute("Planner.TestPlans.copyTestPlan", para);
+			System.out.println(object.toString());
+			if(object.toString().equals("true")){
+				this.objBrowser.objTLM.addReport(" [ Report | Testcases ] : Testplan get copy.",1,"EQ", 1, 1);
+			}else{ 
+				this.objBrowser.objTLM.addReport(" [ Report | Testcases ] : Testplan get copy.",1,"EQ", 0, 1);
+				}
+			}catch(Exception e){
+				e.printStackTrace();
+				}
+		
+		// open testplan
+		Testplan.accessTestplan().openTestplan("TP_J_0046");
+		Browser.getBrowserInstance().delay(2); 
+		for(WebElement elem : Browser.getBrowserInstance().getDriverInstance().findElements(By.tagName("span"))){
+			if(elem.getText().trim().equals("Test Plan Settings")){
+				TLM.accessTLM().addReport(" [ REPORT | testplanSettingsSection ] : Clicking done on the "+ elem.getText().trim() + " .. ",
+						1,"EQ",WebUtility.accessWebUtility().clickElement(elem) == 1 ? 1 : 0, 1);
+				break;
+			}
+		}
+		elementparser1=ElementParser.accessParser().processElementAsForm("CENTER_FORM");
+		wb= elementparser1.getElementObj();
+		WebElement Tableregion = null;
+		Table objTable  =null;
+		List<WebElement> Divlist= ElementParser.accessParser().getListOfElements("div",wb);
+		for(WebElement div : Divlist){
+				if(div.getAttribute("class")!=null && div.getAttribute("class").equals("dijitTitlePaneContentOuter")){
+					if(div.isDisplayed()){
+					Tableregion =div;
+					break;
+				}}
+		}		
+		
+		for(WebElement elem : ElementParser.accessParser().getListOfElements("table",Tableregion)){
+		try{			
+				objTable = new Table(elem);
+				break;
+			}
+		catch(Exception e){
+				e.printStackTrace();
+				}
+			}		
+		Row =objTable.getRowCount();
+		Col =objTable.getColCountOfRow(Row-1);		
+		for(int row=0;row<Row;row++){
+			    if(flag==1){break;}			    
+			    else if(objTable.getCellInstance(row,0).getText()!=null && objTable.getCellInstance(row,0).getText().equals("Selective Analysis")){
+					flag=1;
+					List<WebElement> list_1 = new ArrayList<WebElement>();	
+					List<WebElement> list2 = new ArrayList<WebElement>();
+					list2 = ElementParser.accessParser().getListOfElements("input", objTable.getCellInstance(row,2));			
+					if(!list2.get(0).isSelected()){
+						list2.get(0).click();
+					}
+					elementparser1=ElementParser.accessParser().processElementAsForm("CENTER_FORM");
+					wb= elementparser1.getElementObj();
+					list_1 = new ArrayList<WebElement>();
+					list_1 = ElementParser.accessParser().getListOfElements("ALL",objTable.getCellInstance(row+1,1));	
+					for(WebElement e:list_1){	
+						if(e.getAttribute("role")!=null &&e.getAttribute("role").equals("radio") && e.getAttribute("value").equals("partial-quality-analysis") ){
+						  e.click();
+						  break;
+						}
+				   }
+					elementparser1 = ElementParser.accessParser().processElementAsForm("SELECTIVE_QUALITY_ANALYSIS_INPUT");
+					wb = elementparser1.getElementObj();
+
+					List<WebElement> list_2 = new ArrayList<WebElement>();
+					list_2 = ElementParser.accessParser().getListOfElements("table", wb);
+					for (WebElement e : list_2) {
+						if (e.getAttribute("role") != null && e.getAttribute("role").equals(
+								"listbox")) {
+							e.click();
+							break;
+						}
+					}
+					list_2.clear();
+					elementparser1 = ElementParser.accessParser().processElementAsForm("ALERT_MENU_POPUP");
+					wb = elementparser1.getElementObj();
+					list_2 = ElementParser.accessParser().getListOfElements("tr", wb);
+					for(WebElement e:list_2){
+						if(e.getAttribute("aria-label")!=null){
+								finalList.add(e.getAttribute("aria-label").trim());
+								System.out.println("Final list 1  ==  " +finalList);
+					}
+						}							
+				}			
+		}
+
+		System.out.println("Final list 2  ==  " +finalList);
+		TLM.accessTLM().addReport(" [ REPORT | TP_J_0046 ] :Verified drop down options for Partial Quality Analysis .. ",1,"EQ",finalList.equals(goldenList) ? 1 : 0, 1);
+		//TLM.accessTLM().addReport(" [ REPORT | TP_J_0545 ] :Verify that there is no option for All Quality Checks present in drop down menu for Partial Quality Analysis... ",1,"EQ",finalList.contains("All Quality Checks") ? 0 : 1, 1);
+		
+}
+	/*******************
+	 * Clean the State *
+	 *******************/
+	  public final void cleanState(){
+		this.objBrowser.objTLM.addReport(" [ MESS | cleanState ] : Execution initiated for TP_J_0046 ..... ",1); 
+		AdminBaton=SuiteUtility.accessSuiteUtility().GetBatonObject("admin","admin");
+		Object object = null ;
+		Vector para = new Vector();
+		para.addElement("TP_J_0046");
+		try{
+			object = AdminBaton.execute("Planner.TestPlans.remove", para);
+			if(object.toString().equals("true")){
+				this.objBrowser.objTLM.addReport(" [ Report | Testcases ] : removing Global Test Plan ......",1,"EQ", 1, 1);
+			}else{ 
+				this.objBrowser.objTLM.addReport(" [ Report | Testcases ] : removing Global Test Plan......",1,"EQ", 0, 1);
+				}
+			}catch(Exception e){
+				e.printStackTrace();
+				}	
+	  }
+		 
+}

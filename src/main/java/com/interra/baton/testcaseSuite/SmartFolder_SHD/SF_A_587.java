@@ -1,0 +1,141 @@
+package com.interra.baton.testcaseSuite.SmartFolder_SHD;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.TreeMap;
+import java.util.Vector;
+
+import org.apache.xmlrpc.XmlRpcClient;
+
+import com.interra.baton.library.appSpecificLib.Folders;
+import com.interra.baton.library.appSpecificLib.MonitorTask;
+import com.interra.baton.library.appSpecificLib.SmartFolder;
+import com.interra.baton.library.appSpecificLib.SuiteUtility;
+import com.interra.baton.library.sustainableLib.Browser;
+
+public class SF_A_587 {
+
+	public HashMap<String, String> attributeMap;
+	private Browser objBrowser;
+	// private RootStructure root;
+	private String JSESSIONID = "";
+	private String ipPort1 = null;
+	TreeMap<String, String> map;
+	private XmlRpcClient AdminBaton;
+	TreeMap<String, String[]> map1;
+	/***********************
+	 * Testcase Attributes *
+	 ***********************/
+	private final void initializeTestcase() {
+
+		attributeMap = new HashMap<String, String>();
+		attributeMap
+				.put("SCENARIO",
+						"<Verifythat, ASS stream is scheduled correctly from Smart Folder..>");
+		attributeMap.put("JIRA_ID", "NONE");
+		attributeMap.put("PRIORITY", "2");
+		attributeMap.put("TESTCASE_ID", "SF_A_587");
+		attributeMap
+				.put("SVN_REVISION",
+						"67460");
+	}
+
+	public SF_A_587(Browser browser) {
+		objBrowser = browser;
+		initializeTestcase();
+		objBrowser.objTLM.setAttributes(attributeMap);
+	}
+
+	/************************
+	 * Execute the Testcase *
+	 ************************/
+	public final void executeTestcase() {
+		this.objBrowser.objTLM
+				.addReport(
+						" [ Testcase | executeTestcase ] : Execution initiated for SF_A_587 ..... ",
+		
+						1);
+		String path=SuiteUtility.accessSuiteUtility().getSharedLocationPath()+"/BatonDump/WatchDump/watch_1";
+		 TreeMap<String, String[]> map= new TreeMap<String, String[]>();
+		map.put("Path",new String[]{path});
+		map.put("Name:",new String[]{ "SmartFolderAutomation"});
+//		SmartFolder.accessSmartFolder().registerSmartFolder(map);
+		
+		/**
+		 * Change the Smart folder to Advance mode
+		 */
+//	    //SmartFolder.accessSmartFolder().changeSmartFoldertoAdvanceMode(path);
+		
+		SmartFolder.accessSmartFolder().registerSmartFolderInAdvanceModeUsing_API(path);
+	    
+	    /**
+	     * Adding the Pre QC condition
+	     */
+		  TreeMap<String, TreeMap<String,String[]>> outermap= new TreeMap<String, TreeMap<String,String[]>>();
+		  TreeMap<String, String[]> innemap= new TreeMap<String, String[]>();
+		  TreeMap<String, String[]> inneMap1= new TreeMap<String, String[]>();
+		  TreeMap<String, String[]> inneMap2= new TreeMap<String, String[]>();
+		  innemap.put("Filter Name", new String[]{"PREQC"});
+		  outermap.put("Basic Information", innemap);
+		  inneMap1.put("File Properties", new String[]{"File Name","matches","*.*"});	
+		  outermap.put("Criteria selection:", inneMap1);
+		  inneMap2.put("QC", new String[]{"Global Test Plan"});
+		  outermap.put("Perform this action", inneMap2);
+		  SmartFolder.accessSmartFolder().addPrePostQC(outermap,path,"Pre QC");
+
+		  
+		  SuiteUtility.accessSuiteUtility().filecopy(SuiteUtility.accessSuiteUtility().get_SAS_StorageLocation()+"/Baton Regression/BatonQA/StreamsforPriorityRegression/v6.1/ASS/American_Gangster_SP_HD_AV_Final.ass",path);
+		  
+	
+		  /**
+		   * Now Click on Resume watching 
+		   */
+		  ArrayList<String> list=new ArrayList<String>();
+		  list.add(path);
+		SmartFolder.accessSmartFolder().smartFolderResumeWatching(list, "Pick up files which have been added in meantime");
+        Browser.getBrowserInstance().delay(30);
+		list.clear();
+		
+		list= (ArrayList<String>) MonitorTask.accessMonitorTask().getAllTaskWithIncreasedTimeLimit_UsingAPI_For_SF();
+		if(list.contains("Thumbs.db") ){
+			list.remove("Thumbs.db");
+		}
+		try{
+			list.remove(".DS_Store");
+		}
+		catch(Exception e){
+			
+		}
+		if(list.size()==1 && list.get(0).equals("American_Gangster_SP_HD_AV_Final.ass") ){
+		  	 this.objBrowser.objTLM
+				.addReport(" [Report::SmartFolder] :ASS stream is scheduled................", 1,"EQ",1,1);
+		 return;
+		  }
+
+		this.objBrowser.objTLM
+		.addReport(" [Report::SmartFolder] : ASS stream is scheduled     "+ list+".................", 1,"EQ",0,1);
+
+	}
+	/*******************
+	 * Clean the State *
+	 *******************/
+	public final void cleanState() {
+		this.objBrowser.objTLM
+				.addReport(
+						" [ Testcase | cleanState ] : Execution initiated for SF_A_587 ..... ",
+						1);
+		/**  Delete Task. */
+		
+		SmartFolder.accessSmartFolder().deleteSmartFolderAPI();
+		String path=SuiteUtility.accessSuiteUtility().getSharedLocationPath()+"/BatonDump/WatchDump/watch_1";
+		SuiteUtility.accessSuiteUtility().deleteFileAndFolder(path);
+		AdminBaton = SuiteUtility.accessSuiteUtility().GetBatonObject("admin", "admin");
+		try{
+			AdminBaton.execute("Tasks.deleteAllTasks", new Vector());
+			}catch(Exception e){
+				e.printStackTrace();
+				}
+	}
+}

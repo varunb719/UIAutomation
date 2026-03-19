@@ -1,0 +1,30 @@
+[192.168.4.14@8080]
+edition = Enterprise Edition
+version = 9.4-M2
+build = 121849
+install_dir = C:\Baton\api_server
+host_machine_name = soyuz(192.168.4.14)
+platform = Windows 10 version 10.0 (build 19045) (AMD64)
+ETHERNET_HOST_ID = F8B156B7F18D
+Fingerprint = E8A955561BEA67CFE82B5C4676E0B9705883C3F2CFA49346BFA20FBC150CF21E
+TOTAL_CORES = 8
+checkers = 1
+LICENSE_FILE_PATH = C:\Baton\Bin\interrad.lic
+Bios SerialNumber = JY0B102
+DISK_SERIAL_NUMBER = 06243494
+Bios Version = DELL   - 1072009
+
+[192.168.4.14@9000]
+type = Local
+checker_application = Win64
+install_dir = C:\Baton\checker_server
+host_machine_name = soyuz
+platform = Windows 10 version 10.0 (build 19045) (AMD64)
+ETHERNET_HOST_ID = F8B156B7F18D
+Fingerprint = E8A955561BEA67CFE82B5C4676E0B9705883C3F2CFA49346BFA20FBC150CF21E
+cores = 8
+LICENSE_FILE_PATH = C:\Baton\Bin\interrad.lic
+Bios SerialNumber = JY0B102
+DISK_SERIAL_NUMBER = 06243494
+Bios Version = DELL   - 1072009
+
